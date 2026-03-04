@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeLink - Mi Perfil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 font-sans text-slate-900 uppercase font-bold italic">
+
+    <nav class="bg-white border-b border-slate-200 h-16 flex items-center px-6 justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <a href="/dashboard.html" class="bg-sky-500 p-2 rounded-xl shadow-md">
+                 <i class="fas fa-arrow-left text-white"></i>
+            </a>
+            <span class="font-black text-lg italic tracking-tighter">LifeLink / PERFIL</span>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto py-12 px-6">
+        <div class="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-2xl shadow-slate-200/50 mb-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                <div>
+                    <h1 class="text-4xl font-black tracking-tighter italic" id="nombre-usuario">CARLOS MALDONADO</h1>
+                    <p class="text-[10px] text-slate-400 mt-2 tracking-widest">ID DE NODO: #LL-2026-X</p>
+                </div>
+                <div class="bg-red-50 border-2 border-red-500 p-6 rounded-3xl text-center min-w-[120px]">
+                    <p class="text-[8px] text-red-500 mb-1">TIPO DE SANGRE</p>
+                    <span class="text-4xl font-black text-red-600 italic" id="tipo-sangre">O+</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mt-10">
+                <div class="bg-slate-50 p-4 rounded-2xl">
+                    <p class="text-[8px] text-slate-400">CONTACTO REGISTRADO</p>
+                    <p class="text-xs" id="correo-usuario">CARLOS@EJEMPLO.COM</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-2xl">
+                    <p class="text-[8px] text-slate-400">TELÉFONO DE EMERGENCIA</p>
+                    <p class="text-xs" id="tel-usuario">55-1234-5678</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50">
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-12 h-12 bg-sky-50 rounded-2xl flex items-center justify-center text-sky-500">
+                    <i class="fas fa-history text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl leading-none">Historial de Movimientos</h3>
+                    <p class="text-[8px] text-slate-400 mt-1">REGISTRO DE ACTIVIDAD EN LA RED</p>
+                </div>
+            </div>
+
+            <div id="lista-movimientos" class="space-y-4">
+                <p class="text-center text-slate-300 text-[9px] py-10" id="mensaje-vacio">
+                    BUSCANDO REGISTROS EN LA RED...
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/perfil.js"></script>
+</body>
+</html>

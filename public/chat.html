@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>LifeLink - Chat Médico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        :root { --brand: #0ea5e9; }
+        .bg-brand { background-color: var(--brand); }
+        .chat-container { height: calc(100vh - 160px); }
+        .bubble-me { background: var(--brand); color: white; border-radius: 1.5rem 1.5rem 0 1.5rem; }
+        .bubble-them { background: #f1f5f9; color: #1e293b; border-radius: 1.5rem 1.5rem 1.5rem 0; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans uppercase font-bold italic">
+    <nav class="bg-white border-b h-14 flex items-center px-4 justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <a href="/dashboard.html" class="text-slate-400"><i class="fas fa-chevron-left"></i></a>
+            <span class="text-sky-500 font-black italic">LifeLink</span>
+            <span class="text-[9px] text-slate-300">| CANAL DE COORDINACIÓN</span>
+        </div>
+    </nav>
+
+    <div class="flex flex-col h-[calc(100vh-64px)] max-w-4xl mx-auto p-4 gap-4">
+        
+        <div class="bg-white p-3 rounded-2xl border border-slate-100 flex justify-between items-center shadow-sm">
+            <span class="text-[8px] text-slate-400 font-black italic ml-2">COORDINACIÓN DE INSUMOS MÉDICOS</span>
+            <button id="btn-finalizar" class="text-[9px] bg-emerald-500 text-white px-4 py-2 rounded-full hover:bg-emerald-600 transition-all shadow-md font-bold">
+                <i class="fas fa-check-circle mr-1"></i> MARCAR COMO ENTREGADO
+            </button>
+        </div>
+
+        <div id="chat-box" class="flex-1 overflow-y-auto space-y-4 p-6 bg-white rounded-[2.5rem] shadow-inner border border-slate-100">
+            <p class="text-[8px] text-center text-slate-300">CONEXIÓN CIFRADA ESTABLECIDA - LIFELINK SECURE</p>
+            </div>
+
+        <div class="bg-transparent">
+            <form id="chat-form" class="flex gap-2">
+                <input id="m-input" autocomplete="off" placeholder="ESCRIBE UN MENSAJE AL NODO..." 
+                    class="flex-grow p-5 bg-white rounded-3xl border-none shadow-xl text-[10px] outline-none focus:ring-2 focus:ring-sky-400 font-bold italic">
+                
+                <button type="submit" class="bg-sky-500 text-white w-16 h-16 rounded-3xl shadow-xl flex items-center justify-center hover:bg-sky-600 transition-all active:scale-95">
+                    <i class="fas fa-paper-plane text-xl"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+const urlParams = new URLSearchParams(window.location.search);
+const roomId = urlParams.get('id');
+
+const form = document.getElementById('chat-form');
+const input = document.getElementById('m-input');
+const chatBox = document.getElementById('chat-box');
+
+// 1. CARGAR HISTORIAL (Módulo de Solicitudes y Contacto #92)
+async function cargarHistorial() {
+    try {
+        const res = await fetch(`/api/publicaciones/chat/historial/${roomId}`);
+        const mensajes = await res.json();
+        
+        chatBox.innerHTML = ''; 
+
+        if (mensajes.length === 0) {
+            chatBox.innerHTML = '<p class="text-[8px] text-center text-slate-300">ESTÁS INICIANDO UNA COORDINACIÓN SEGURA</p>';
+            return;
+        }
+
+        mensajes.forEach(msg => {
+            renderizarMensaje(msg.contenido, msg.emisor_nombre, msg.es_mio === 1);
+        });
+        
+        chatBox.scrollTop = chatBox.scrollHeight;
+    } catch (error) {
+        console.error("Error visualizando historial:", error);
+    }
+}
+
+// 2. FUNCIÓN PARA PINTAR LAS BURBUJAS (Interfaz Gráfica #60)
+function renderizarMensaje(texto, nombre, isMe) {
+    const div = document.createElement('div');
+    div.className = `flex ${isMe ? 'justify-end' : 'justify-start'} mb-4`;
+    div.innerHTML = `
+        <div class="max-w-[80%] p-4 text-[10px] shadow-lg ${isMe ? 'bg-sky-500 text-white rounded-t-2xl rounded-bl-2xl' : 'bg-slate-100 text-slate-800 rounded-t-2xl rounded-br-2xl'}">
+            <p class="font-black mb-1 text-[8px] opacity-50 italic uppercase">${isMe ? 'TÚ' : nombre}</p>
+            ${texto}
+        </div>
+    `;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// 3. ENVIAR MENSAJE (Comunicación segura #52)
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const texto = input.value.trim();
+    
+    if (texto !== "") {
+        try {
+            const response = await fetch('/api/publicaciones/chat/guardar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_solicitud: roomId, contenido: texto })
+            });
+
+            if (response.ok) {
+                socket.emit('enviar_mensaje', { room: roomId, msg: texto });
+                input.value = '';
+            }
+        } catch (err) {
+            console.error("Falla de red:", err);
+        }
+    }
+});
+
+// 4. RECIBIR MENSAJES (Notificaciones en tiempo real #53)
+socket.on('nuevo_mensaje', (data) => {
+    const isMe = data.id_sender === socket.id;
+    renderizarMensaje(data.msg, data.user, isMe);
+});
+
+// 5. FINALIZAR COORDINACIÓN (Seguimiento de donación #56, #57)
+document.getElementById('btn-finalizar').addEventListener('click', async () => {
+    if(confirm("¿Confirmas que el insumo médico fue entregado con éxito?")) {
+        try {
+            const res = await fetch(`/api/publicaciones/finalizar-solicitud/${roomId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            
+            if (res.ok) {
+                alert("¡EXITOSO! Movimiento registrado en tu historial médico.");
+                // Redirigimos al PERFIL para verificar el historial directamente
+                window.location.href = '/perfil.html'; 
+            } else {
+                alert("Error al actualizar el estado en el servidor.");
+            }
+        } catch (error) {
+            console.error("Error al finalizar:", error);
+        }
+    }
+});
+
+// Inicializar
+if (roomId) {
+    socket.emit('join', { room: roomId });
+    cargarHistorial();
+}
+    </script>
+</body>
+</html>

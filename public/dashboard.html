@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeLink - Panel de Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --brand: #0ea5e9; --success: #22c55e; }
+        .text-brand { color: var(--brand); }
+        .bg-brand { background-color: var(--brand); }
+        .btn-medical { background-color: var(--brand); color: white; border-radius: 0.75rem; font-weight: 800; text-transform: uppercase; transition: all 0.3s; }
+        .btn-medical:hover { background-color: #0369a1; transform: translateY(-1px); }
+        /* Animación para indicar que hay actividad */
+        .pulse-status { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-900 uppercase font-bold italic">
+    <nav class="bg-white border-b border-slate-200 h-16 flex items-center px-6 justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="bg-brand p-2 rounded-xl shadow-md">
+                 <svg width="20" height="20" viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="12">
+                    <path d="M10 50 L30 50 L40 20 L60 80 L70 50 L90 50" stroke-linecap="round" stroke-linejoin="round"/>
+                 </svg>
+            </div>
+            <span class="font-black text-lg italic tracking-tighter">LifeLink</span>
+        </div>
+        <div class="flex items-center gap-6">
+            <a href="/buscar.html" class="text-[10px] text-slate-500 hover:text-brand transition-colors">Explorar Red</a>
+            <button id="btn-logout" type="button" class="text-[10px] font-bold text-red-400 uppercase italic">
+            CERRAR SESIÓN
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto py-12 px-6">
+        <header class="mb-12">
+            <h1 class="text-4xl font-black tracking-tighter italic">MI <span class="text-brand">PANEL DE NODO.</span></h1>
+            <div class="flex items-center gap-2 mt-2">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full pulse-status"></span>
+                <p class="text-[9px] text-slate-400 uppercase tracking-widest">Estado: Nodo Activo y Vinculado</p>
+            </div>
+        </header>
+
+        <div class="grid lg:grid-cols-2 gap-8 mt-10">
+            
+            <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/50">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-12 bg-sky-50 rounded-2xl flex items-center justify-center text-brand">
+                        <i class="fas fa-boxes-stacked text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl leading-none">Mis Publicaciones</h3>
+                        <p class="text-[8px] text-slate-400 mt-1">INVENTARIO DE AYUDA MÉDICA</p>
+                    </div>
+                </div>
+                
+                <p class="text-[10px] text-slate-500 mb-8 lowercase font-medium">Administra tus ofertas de sangre, fármacos o equipo médico certificado en la red global.</p>
+                
+                <a href="/publicar.html" class="btn-medical w-full py-4 text-xs flex items-center justify-center gap-2">
+                    <i class="fas fa-plus-circle"></i> Nueva Publicación
+                </a>
+            </div>
+            
+            <div class="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/50 flex flex-col">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-500">
+                        <i class="fas fa-comments text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl leading-none">Coordinación Viva</h3>
+                        <p class="text-[8px] text-slate-400 mt-1">CANALES PRIVADOS DE LOGÍSTICA</p>
+                    </div>
+                </div>
+
+                <div id="lista-chats" class="space-y-3 overflow-y-auto max-h-[300px] pr-2 custom-scrollbar">
+                    <div class="animate-pulse flex flex-col gap-2">
+                        <div class="h-12 bg-slate-100 rounded-2xl"></div>
+                        <div class="h-12 bg-slate-100 rounded-2xl"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="/js/main.js"></script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</body>
+</html>

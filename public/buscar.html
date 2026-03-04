@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>LifeLink - Explorar Red</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        #map-global { height: calc(100- 60px); width: 100%; border-radius: 0; }
+        .popup-medical { text-transform: uppercase; font-family: sans-serif; font-weight: bold; font-style: italic; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col font-sans uppercase font-bold italic">
+    <nav class="bg-white border-b h-14 flex items-center px-4 justify-between z-[1000]">
+        <div class="flex items-center gap-2">
+            <span class="text-sky-500 font-black italic">LifeLink</span>
+            <span class="text-[10px] text-slate-400">| EXPLORADOR DE RED</span>
+        </div>
+        <a href="/dashboard.html" class="text-[10px] bg-slate-100 px-3 py-1 rounded-lg">Regresar</a>
+    </nav>
+
+    <div id="map-global" class="flex-grow"></div>
+
+    <script>
+        // Inicializar mapa
+        var map = L.map('map-global').setView([19.4326, -99.1332], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        // Cargar datos desde el servidor
+        fetch('/api/publicaciones/todas')
+            .then(res => res.json())
+            .then(insumos => {
+                insumos.forEach(insumo => {
+                    const color = insumo.tipo_publicacion === 'Donacion' ? '#22c55e' : '#0ea5e9';
+                    
+                    const marker = L.circleMarker([insumo.latitud, insumo.longitud], {
+                        radius: 8,
+                        fillColor: color,
+                        color: "#fff",
+                        weight: 2,
+                        opacity: 1,
+                        fillOpacity: 0.8
+                    }).addTo(map);
+
+                    marker.bindPopup(`
+                        <div class="popup-medical">
+                            <img src="${insumo.imagen_url}" style="width:100%; border-radius:8px; margin-bottom:8px;">
+                            <h3 style="color:${color}">${insumo.nombre}</h3>
+                            <p style="font-size:10px;">PRECIO: $${insumo.precio}</p>
+                            <p style="font-size:10px;">PROVEEDOR: ${insumo.proveedor_nombre}</p>
+                            
+                            <button onclick="iniciarChat(${insumo.id_oferta_insumo})" 
+                                    style="width:100%; background:${color}; color:white; border:none; padding:8px; border-radius:4px; margin-top:8px; cursor:pointer; font-weight:bold; font-style:italic;">
+                                SOLICITAR E INICIAR CHAT
+                            </button>
+                        </div>
+                    `);
+                });
+            });
+            async function iniciarChat(id_publicacion) {
+            const res = await fetch('/api/publicaciones/solicitar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_publicacion })
+            });
+            
+            const data = await res.json();
+            // En buscar.html, dentro de la función iniciarChat
+            if (res.ok) {
+                // Abrir el chat es el primer paso
+                window.location.href = `/chat.html?id=${data.id_solicitud}`;
+            } else {
+                alert(data.error);
+            }
+        }
+    </script>
+</body>
+</html>

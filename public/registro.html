@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeLink - Registro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --brand: #0ea5e9; }
+        .bg-brand { background-color: var(--brand); }
+        .btn-medical { background-color: var(--brand); color: white; border-radius: 0.5rem; font-weight: 700; text-transform: uppercase; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-900 uppercase font-bold italic">
+    <div class="max-w-xl mx-auto py-12 px-4 mt-10">
+        <div class="bg-white p-8 rounded-3xl shadow-xl border border-slate-100">
+            <h2 class="text-2xl text-center mb-6 tracking-tighter">Registro <span class="text-brand">Nodo</span></h2>
+            
+            <form id="form-registro" class="grid grid-cols-2 gap-4 mt-6 italic">
+                <input name="nombre" placeholder="NOMBRE" required class="col-span-2 p-3 border rounded-xl text-xs bg-slate-50 outline-none focus:border-[#0ea5e9]">
+                <select name="sangre" required class="p-3 border rounded-xl text-[9px] bg-slate-50 outline-none">
+                    <option value="">SANGRE</option>
+                    <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+                    <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+                </select>
+                <input name="tel" placeholder="WHATSAPP" required class="p-3 border rounded-xl text-xs bg-slate-50 outline-none">
+                <input name="ub" placeholder="CIUDAD" required class="p-3 border rounded-xl text-xs bg-slate-50 outline-none">
+                <input name="email" type="email" placeholder="CORREO" required class="p-3 border rounded-xl text-xs bg-slate-50 outline-none">
+                <input name="pass" type="password" placeholder="CONTRASEÑA" required class="col-span-2 p-3 border rounded-xl text-xs bg-slate-50 outline-none">
+                
+                <button type="submit" class="col-span-2 btn-medical py-4 text-sm mt-4 shadow-lg hover:bg-[#0369a1] transition-colors">Unirse</button>
+            </form>
+            <p id="mensaje-error" class="text-red-500 text-[10px] text-center mt-4 hidden"></p>
+        </div>
+    </div>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>
