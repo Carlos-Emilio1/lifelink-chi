@@ -40,21 +40,6 @@ router.post('/crear', upload.single('imagen'), async (req, res) => {
     }
 });
 
-// RUTA: OBTENER TODOS LOS INSUMOS (Para el mapa global)
-router.get('/todas', async (req, res) => {
-    try {
-        const [rows] = await db.query(`
-            SELECT p.*, u.nombre as proveedor_nombre, u.telefono 
-            FROM publicaciones p 
-            JOIN users u ON p.id_proveedor = u.id
-        `);
-        res.json(rows);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: 'Error al obtener la red de insumos.' });
-    }
-});
-
 // RUTA: INICIAR SOLICITUD/CHAT
 router.post('/solicitar', async (req, res) => {
     try {
@@ -77,23 +62,20 @@ router.post('/solicitar', async (req, res) => {
     }
 });
 
-// RUTA: OBTENER MIS CHATS ACTIVOS
 router.get('/mis-chats', async (req, res) => {
+    const userId = req.session.userId; 
+    if (!userId) return res.status(401).json({ error: "Sesión expirada" });
+
     try {
-        if (!req.session.userId) return res.status(401).json({ error: 'Sesión expirada' });
-
-        const userId = req.session.userId;
-
-        // Esta consulta busca chats donde el usuario sea el que pide O el que ofrece
         const [chats] = await db.query(`
             SELECT 
                 s.id_solicitud, 
                 s.estatus, 
+                s.id_solicitante,  -- <--- ESTO ES LO QUE FALTA
                 p.nombre AS producto,
-                -- Si soy el solicitante, el contacto es el proveedor. Si soy el proveedor, el contacto es el solicitante.
                 IF(s.id_solicitante = ?, u_prov.nombre, u_sol.nombre) AS contacto
             FROM solicitudes s
-            JOIN publicaciones p ON s.id_publicacion = p.id_oferta_insumo
+            JOIN publicaciones p ON s.id_publicacion = p.id
             JOIN users u_sol ON s.id_solicitante = u_sol.id
             JOIN users u_prov ON p.id_proveedor = u_prov.id
             WHERE s.id_solicitante = ? OR p.id_proveedor = ?
@@ -101,8 +83,8 @@ router.get('/mis-chats', async (req, res) => {
 
         res.json(chats);
     } catch (error) {
-        console.error('Error al cargar chats:', error);
-        res.status(500).json({ error: 'Error al cargar la bandeja de entrada.' });
+        console.error("ERROR SQL:", error); // Revisa tu terminal de VS Code
+        res.status(500).json({ error: "Error en el servidor" });
     }
 });
 
@@ -165,29 +147,96 @@ router.get('/mis-movimientos', async (req, res) => {
     }
 });
 
-// RUTA PARA FINALIZAR UNA COORDINACIÓN
-// RUTA PARA FINALIZAR UNA COORDINACIÓN
 router.put('/finalizar-solicitud/:id', async (req, res) => {
     try {
         const id_sol = req.params.id;
-        
-        // Ejecutamos el UPDATE
-        const [result] = await db.query(
+        const id_usuario_sesion = req.session.userId; // Quién está picando el botón
+
+        // 1. Buscamos quién es el solicitante real de esta transacción
+        const [solicitud] = await db.query(
+            'SELECT id_solicitante FROM solicitudes WHERE id_solicitud = ?', 
+            [id_sol]
+        );
+
+        if (solicitud.length === 0) return res.status(404).json({ error: 'Solicitud no encontrada' });
+
+        // 2. BLOQUEO: Si el que pica el botón NO es el que pidió el insumo, lo rechazamos
+        if (solicitud[0].id_solicitante !== id_usuario_sesion) {
+            return res.status(403).json({ 
+                error: 'Solo la persona que recibe el insumo puede confirmar la entrega.' 
+            });
+        }
+
+        // 3. Si todo es correcto, finalizamos
+        await db.query(
             'UPDATE solicitudes SET estatus = "Finalizado" WHERE id_solicitud = ?', 
             [id_sol]
         );
 
-        // Verificamos si realmente se afectó una fila
-        if (result.affectedRows > 0) {
-            console.log(`✅ ÉXITO: Solicitud ${id_sol} marcada como Finalizada.`);
-            res.json({ success: true });
-        } else {
-            console.log(`⚠️ ADVERTENCIA: No se encontró la solicitud ${id_sol} para finalizar.`);
-            res.status(404).json({ error: 'Solicitud no encontrada' });
-        }
+        res.json({ success: true });
     } catch (error) {
-        console.error("❌ ERROR EN SQL FINALIZAR:", error);
-        res.status(500).json({ error: 'Error interno del servidor' });
+        res.status(500).json({ error: 'Error interno' });
+    }
+});
+
+router.post('/solicitar', async (req, res) => {
+    const { id_publicacion } = req.body;
+    const id_solicitante = req.session.userId; // ID de Carlos desde la sesión
+
+    try {
+        // 1. Buscamos al dueño real en la base de datos
+        const [rows] = await db.query('SELECT id_usuario FROM publicaciones WHERE id = ?', [id_publicacion]);
+        
+        if (rows.length === 0) return res.status(404).json({ error: "Publicación no encontrada" });
+
+        const id_dueno = rows[0].id_usuario;
+
+        // DEBUG: Esto saldrá en tu terminal de VS Code
+        console.log(`Comparando: Solicitante(${id_solicitante}) vs Dueño(${id_dueno})`);
+
+        // 2. BLOQUEO FORZADO (usamos == para ignorar si es texto o número)
+        if (id_solicitante == id_dueno) {
+            return res.status(400).json({ 
+                error: "BLOQUEO: No puedes solicitar tu propio insumo. Revisa tu inventario en el Perfil." 
+            });
+        }
+
+        // 3. Si no son iguales, insertamos
+        await db.query(
+            'INSERT INTO solicitudes (id_publicacion, id_solicitante, estado, fecha) VALUES (?, ?, "Pendiente", NOW())',
+            [id_publicacion, id_solicitante]
+        );
+
+        res.json({ mensaje: "Solicitud enviada con éxito" });
+
+    } catch (err) {
+        if (err.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({ error: "Ya habías solicitado este apoyo." });
+        }
+        console.error(err);
+        res.status(500).json({ error: "Error interno" });
+    }
+});
+
+// SUSTITUYE LAS DOS RUTAS '/todas' POR ESTA SOLA
+router.get('/todas', async (req, res) => {
+    // Si no hay sesión (invitado), usamos 0 para que no falle la consulta
+    const miId = req.session.userId || 0; 
+
+    try {
+        // Combinamos el JOIN con el filtro de seguridad <>
+        const [rows] = await db.query(`
+            SELECT p.*, u.nombre as proveedor_nombre, u.telefono 
+            FROM publicaciones p 
+            JOIN users u ON p.id_proveedor = u.id
+            WHERE p.id_proveedor <> ?`, 
+            [miId]
+        );
+        
+        res.json(rows);
+    } catch (error) {
+        console.error("Error en la red de insumos:", error);
+        res.status(500).json({ error: 'Error al obtener la red.' });
     }
 });
 

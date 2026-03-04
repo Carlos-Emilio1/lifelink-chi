@@ -19,28 +19,35 @@
 </head>
 <body class="bg-slate-50 min-h-screen font-sans text-slate-900 uppercase font-bold italic">
     <nav class="bg-white border-b border-slate-200 h-16 flex items-center px-6 justify-between sticky top-0 z-50">
-        <div class="flex items-center gap-3">
+    <div class="flex items-center gap-3">
+        <a href="/dashboard.html" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <div class="bg-brand p-2 rounded-xl shadow-md">
                  <svg width="20" height="20" viewBox="0 0 100 100" fill="none" stroke="white" stroke-width="12">
                     <path d="M10 50 L30 50 L40 20 L60 80 L70 50 L90 50" stroke-linecap="round" stroke-linejoin="round"/>
                  </svg>
             </div>
             <span class="font-black text-lg italic tracking-tighter">LifeLink</span>
-        </div>
-        <div class="flex items-center gap-6">
-            <a href="/buscar.html" class="text-[10px] text-slate-500 hover:text-brand transition-colors">Explorar Red</a>
-            <button id="btn-logout" type="button" class="text-[10px] font-bold text-red-400 uppercase italic">
+        </a>
+    </div>
+
+    <div class="flex items-center gap-6">
+        <a href="/index.html" class="text-[10px] font-bold text-slate-500 hover:text-brand transition-colors uppercase italic">Inicio</a>
+        <a href="/buscar.html" class="text-[10px] font-bold text-slate-500 hover:text-brand transition-colors uppercase italic">Explorar Red</a>
+        
+        <a href="/perfil.html" class="text-[10px] font-bold text-slate-500 hover:text-brand transition-colors uppercase italic">Mi Perfil</a>
+        
+        <button id="btn-logout" type="button" class="text-[10px] font-bold text-red-400 hover:text-red-600 transition-colors uppercase italic border-l pl-6 border-slate-100">
             CERRAR SESIÓN
-            </button>
-        </div>
-    </nav>
+        </button>
+    </div>
+</nav>
 
     <main class="max-w-6xl mx-auto py-12 px-6">
         <header class="mb-12">
-            <h1 class="text-4xl font-black tracking-tighter italic">MI <span class="text-brand">PANEL DE NODO.</span></h1>
+            <h1 class="text-4xl font-black tracking-tighter italic">MI <span class="text-brand">PANEL.</span></h1>
             <div class="flex items-center gap-2 mt-2">
                 <span class="w-2 h-2 bg-emerald-500 rounded-full pulse-status"></span>
-                <p class="text-[9px] text-slate-400 uppercase tracking-widest">Estado: Nodo Activo y Vinculado</p>
+                <p class="text-[9px] text-slate-400 uppercase tracking-widest">Estado: Activo y Vinculado</p>
             </div>
         </header>
 

@@ -26,9 +26,9 @@
                 </div>
                 <span class="font-black text-base text-slate-800 tracking-tighter italic">LifeLink</span>
             </a>
-            <div class="flex items-center gap-3" id="nav-links">
-                <a href="/login.html" class="text-[9px] text-slate-400">Login</a>
-                <a href="/registro.html" class="btn-medical px-3 py-1.5 text-[9px]">Unirse</a>
+            <div id="auth-section" class="flex items-center gap-6">
+                <a href="/login.html" class="...">Login</a>
+                <a href="/registro.html" class="...">UNIRSE</a>
             </div>
         </div>
     </nav>
@@ -45,5 +45,36 @@
             </div>
         </div>
     </main>
+    <script>
+            document.addEventListener('DOMContentLoaded', async () => {
+                console.log("Intentando detectar sesión para Carlos...");
+                try {
+                    const res = await fetch('/api/auth/me');
+                    if (res.ok) {
+                        const data = await res.json();
+                        console.log("Sesión detectada para:", data.nombre);
+                        
+                        const seccion = document.getElementById('auth-section');
+                        if (seccion) {
+                            seccion.innerHTML = `
+                                <div class="flex items-center gap-6">
+                                    <a href="/buscar.html" class="text-[10px] font-bold text-slate-500 hover:text-sky-500 uppercase italic">Explorar Red</a>
+                                    <a href="/perfil.html" class="text-[10px] font-bold text-slate-500 hover:text-sky-500 uppercase italic">Mi Perfil</a>
+                                    <button id="btn-logout" class="text-[10px] font-bold text-red-400 hover:text-red-600 uppercase italic border-l pl-6 border-slate-100">SALIR</button>
+                                </div>
+                            `;
+                            
+                            document.getElementById('btn-logout').onclick = async () => {
+                                await fetch('/api/auth/logout', { method: 'POST' });
+                                window.location.reload();
+                            };
+                        }
+                    }
+                } catch (err) {
+                    console.error("Error de conexión con la API:", err);
+                }
+            });
+    </script>
+
 </body>
 </html>

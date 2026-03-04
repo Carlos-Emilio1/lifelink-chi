@@ -71,4 +71,35 @@ router.post('/logout', (req, res) => {
     res.status(200).json({ mensaje: "Sesión cerrada" });
 });
 
+router.post('/solicitar', async (req, res) => {
+    // Recibimos el ID de la publicación y el ID del dueño desde el cuerpo de la petición
+    const { id_publicacion, id_dueno } = req.body;
+    const id_solicitante = req.session.userId;
+
+    // VALIDACIÓN 1: No solicitarse a uno mismo
+    if (id_solicitante === Number(id_dueno)) {
+        return res.status(400).json({ 
+            error: 'Operación no permitida: No puedes solicitar tu propia publicación.' 
+        });
+    }
+
+    try {
+        // VALIDACIÓN 2: Insertar (el UNIQUE KEY de MySQL se encarga de los duplicados)
+        await db.query(
+            'INSERT INTO solicitudes (id_publicacion, id_solicitante, estado, fecha) VALUES (?, ?, "Pendiente", NOW())',
+            [id_publicacion, id_solicitante]
+        );
+
+        res.json({ mensaje: "Solicitud enviada con éxito" });
+
+    } catch (err) {
+        // Si MySQL lanza el error 1062 que vimos antes
+        if (err.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({ error: 'Ya tienes una solicitud pendiente para este insumo.' });
+        }
+        console.error(err);
+        res.status(500).json({ error: 'Error al procesar la solicitud' });
+    }
+});
+
 module.exports = router;
